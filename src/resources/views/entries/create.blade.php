@@ -43,6 +43,9 @@
                                 <option value="{{ $index + 1 }}" @selected(old('day') == $index + 1)>{{ $weekday }}曜日</option>
                             @endforeach
                         </select>
+                        @error('day')
+                            <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label for="period" class="mb-2 block text-sm font-semibold">時限 <span class="text-red-600">必須</span></label>
@@ -52,17 +55,26 @@
                                 <option value="{{ $period }}" @selected(old('period') == $period)>{{ $period }}限</option>
                             @endforeach
                         </select>
+                        @error('period')
+                            <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 
                 <div>
                     <label for="title" class="mb-2 block text-sm font-semibold">授業名 <span class="text-red-600">必須</span></label>
                     <input id="title" name="title" type="text" value="{{ old('title') }}" required maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="例：データベース基礎">
+                    @error('title')
+                        <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
                     <label for="room" class="mb-2 block text-sm font-semibold">教室 <span class="text-slate-400">任意</span></label>
                     <input id="room" name="room" type="text" value="{{ old('room') }}" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="例：A-101">
+                    @error('room')
+                        <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <button type="submit" class="w-full rounded-lg bg-blue-700 px-5 py-3 font-bold text-white shadow-sm transition hover:bg-blue-800">
