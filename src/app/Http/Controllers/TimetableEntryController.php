@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TimetableEntry;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TimetableEntryController extends Controller
 {
@@ -26,18 +27,24 @@ class TimetableEntryController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'day' => ['required', 'integer', 'between:1,5'],
+            'day' => [
+                'required',
+                'integer',
+                'between:1,5',
+                Rule::unique('timetable_entries', 'day')->where('period', $request->input('period')),
+            ],
             'period' => ['required', 'integer', 'between:1,6'],
             'title' => ['required', 'string', 'max:255'],
             'room' => ['nullable', 'string', 'max:255'],
         ], [
-            'day.required' => '曜日を選択してください。',
-            'day.integer' => '曜日を正しく選択してください。',
-            'day.between' => '曜日は月曜日から金曜日の間で選択してください。',
-            'period.required' => '時限を選択してください。',
-            'period.integer' => '時限を正しく選択してください。',
-            'period.between' => '時限は1限から6限の間で選択してください。',
-            'title.required' => '授業名を入力してください。',
+            'day.required' => '曜日は1〜5で入力してください',
+            'day.integer' => '曜日は1〜5で入力してください',
+            'day.between' => '曜日は1〜5で入力してください',
+            'day.unique' => 'その曜日・時限にはすでに授業が登録されています',
+            'period.required' => '時限は1〜6で入力してください',
+            'period.integer' => '時限は1〜6で入力してください',
+            'period.between' => '時限は1〜6で入力してください',
+            'title.required' => '授業名を入力してください',
             'title.string' => '授業名は文字列で入力してください。',
             'title.max' => '授業名は255文字以内で入力してください。',
             'room.string' => '教室名は文字列で入力してください。',
@@ -45,6 +52,38 @@ class TimetableEntryController extends Controller
         ]);
 
         TimetableEntry::create($validated);
+
+        return redirect()->route('entries.index');
+    }
+
+    public function edit(TimetableEntry $entry)
+    {
+        return view('entries.edit', [
+            'entry' => $entry,
+        ]);
+    }
+
+    public function update(Request $request, TimetableEntry $entry)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'room' => ['nullable', 'string', 'max:255'],
+        ], [
+            'title.required' => '授業名を入力してください',
+            'title.string' => '授業名は文字列で入力してください。',
+            'title.max' => '授業名は255文字以内で入力してください。',
+            'room.string' => '教室名は文字列で入力してください。',
+            'room.max' => '教室名は255文字以内で入力してください。',
+        ]);
+
+        $entry->update($validated);
+
+        return redirect()->route('entries.index');
+    }
+
+    public function destroy(TimetableEntry $entry)
+    {
+        $entry->delete();
 
         return redirect()->route('entries.index');
     }

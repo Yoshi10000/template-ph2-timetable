@@ -38,6 +38,7 @@
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">時限</th>
                                 <th class="px-6 py-4 font-semibold">授業名</th>
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">教室</th>
+                                <th class="whitespace-nowrap px-6 py-4 font-semibold">操作</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,6 +48,16 @@
                                     <td class="whitespace-nowrap px-6 py-4">{{ $entry->period }}限</td>
                                     <td class="px-6 py-4 font-medium">{{ $entry->title }}</td>
                                     <td class="whitespace-nowrap px-6 py-4 text-slate-600">{{ $entry->room ?: '未登録' }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <a href="{{ route('entries.edit', $entry) }}" class="font-semibold text-blue-700 hover:underline">編集</a>
+                                            <form action="{{ route('entries.destroy', $entry) }}" method="POST" onsubmit="return confirm('この授業を削除しますか？');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="font-semibold text-red-700 hover:underline">削除</button>
+                                            </form>
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
