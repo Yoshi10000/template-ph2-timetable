@@ -19,7 +19,7 @@
         <section class="mt-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <p class="text-sm font-medium text-blue-700">NEW CLASS</p>
             <h2 class="mt-1 text-2xl font-bold">授業を登録する</h2>
-            <p class="mt-2 text-sm text-slate-600">履修している授業の情報を入力してください。</p>
+            <p class="mt-2 text-sm text-slate-600">履修する授業を一覧から選択してください。</p>
 
             @if ($errors->any())
                 <div class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
@@ -34,45 +34,17 @@
 
             <form action="{{ route('entries.store') }}" method="POST" class="mt-6 space-y-5">
                 @csrf
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="day" class="mb-2 block text-sm font-semibold">曜日 <span class="text-red-600">必須</span></label>
-                        <select id="day" name="day" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100">
-                            <option value="">曜日を選択</option>
-                            @foreach (['月', '火', '水', '木', '金'] as $index => $weekday)
-                                <option value="{{ $index + 1 }}" @selected(old('day') == $index + 1)>{{ $weekday }}曜日</option>
-                            @endforeach
-                        </select>
-                        @error('day')
-                            <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
-                        @enderror
-                    </div>
-                    <div>
-                        <label for="period" class="mb-2 block text-sm font-semibold">時限 <span class="text-red-600">必須</span></label>
-                        <select id="period" name="period" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100">
-                            <option value="">時限を選択</option>
-                            @foreach (range(1, 6) as $period)
-                                <option value="{{ $period }}" @selected(old('period') == $period)>{{ $period }}限</option>
-                            @endforeach
-                        </select>
-                        @error('period')
-                            <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
-                        @enderror
-                    </div>
-                </div>
-
                 <div>
-                    <label for="title" class="mb-2 block text-sm font-semibold">授業名 <span class="text-red-600">必須</span></label>
-                    <input id="title" name="title" type="text" value="{{ old('title') }}" required maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="例：データベース基礎">
-                    @error('title')
-                        <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="room" class="mb-2 block text-sm font-semibold">教室 <span class="text-slate-400">任意</span></label>
-                    <input id="room" name="room" type="text" value="{{ old('room') }}" maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100" placeholder="例：A-101">
-                    @error('room')
+                    <label for="course_id" class="mb-2 block text-sm font-semibold">授業 <span class="text-red-600">必須</span></label>
+                    <select id="course_id" name="course_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                        <option value="">授業を選択</option>
+                        @foreach ($courses as $course)
+                            <option value="{{ $course->id }}" @selected(old('course_id') == $course->id)>
+                                {{ ['月', '火', '水', '木', '金'][$course->day - 1] }}{{ $course->period }} {{ $course->name }}（{{ $course->teacher ?: '担当教員未登録' }}）
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('course_id')
                         <p class="mt-2 text-sm text-red-700" role="alert">{{ $message }}</p>
                     @enderror
                 </div>

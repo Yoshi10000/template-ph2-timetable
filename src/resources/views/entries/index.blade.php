@@ -37,6 +37,7 @@
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">曜日</th>
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">時限</th>
                                 <th class="px-6 py-4 font-semibold">授業名</th>
+                                <th class="whitespace-nowrap px-6 py-4 font-semibold">担当教員</th>
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">教室</th>
                                 <th class="whitespace-nowrap px-6 py-4 font-semibold">操作</th>
                             </tr>
@@ -44,19 +45,17 @@
                         <tbody>
                             @foreach ($entries as $entry)
                                 <tr class="border-t border-slate-100 hover:bg-slate-50">
-                                    <td class="whitespace-nowrap px-6 py-4">{{ ['月', '火', '水', '木', '金'][$entry->day - 1] }}曜日</td>
-                                    <td class="whitespace-nowrap px-6 py-4">{{ $entry->period }}限</td>
-                                    <td class="px-6 py-4 font-medium">{{ $entry->title }}</td>
-                                    <td class="whitespace-nowrap px-6 py-4 text-slate-600">{{ $entry->room ?: '未登録' }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4">{{ ['月', '火', '水', '木', '金'][$entry->course->day - 1] }}曜日</td>
+                                    <td class="whitespace-nowrap px-6 py-4">{{ $entry->course->period }}限</td>
+                                    <td class="px-6 py-4 font-medium">{{ $entry->course->name }}（{{ $entry->course->code }}）</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-slate-600">{{ $entry->course->teacher ?: '未登録' }}</td>
+                                    <td class="whitespace-nowrap px-6 py-4 text-slate-600">{{ $entry->course->room ?: '未登録' }}</td>
                                     <td class="whitespace-nowrap px-6 py-4">
-                                        <div class="flex items-center gap-3">
-                                            <a href="{{ route('entries.edit', $entry) }}" class="font-semibold text-blue-700 hover:underline">編集</a>
-                                            <form action="{{ route('entries.destroy', $entry) }}" method="POST" onsubmit="return confirm('この授業を削除しますか？');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="font-semibold text-red-700 hover:underline">削除</button>
-                                            </form>
-                                        </div>
+                                        <form action="{{ route('entries.destroy', $entry) }}" method="POST" onsubmit="return confirm('この授業を削除しますか？');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="font-semibold text-red-700 hover:underline">削除</button>
+                                        </form>
                                     </td>
                                 </tr>
                             @endforeach
