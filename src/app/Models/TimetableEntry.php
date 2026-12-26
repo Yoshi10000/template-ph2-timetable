@@ -8,8 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TimetableEntry extends Model
 {
     protected $fillable = [
+        'user_id',
         'course_id',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function course(): BelongsTo
     {

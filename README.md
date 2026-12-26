@@ -62,7 +62,7 @@ docker compose exec db psql -U posse -d timetable
 
 ## Docker での起動（W3 から）
 
-W3 で教材サイトの指示が出てから行ってください。Docker Desktop（Windows は WSL2 の中）が動いていることが前提です。コマンドはこのリポジトリのフォルダで実行します。
+Docker Desktop を起動し、クローンしたフォルダの直下（`compose.yaml` がある場所）で実行します。別の環境がポート 8080 または 5432 を使用している場合は、先にその環境を停止してください。
 
 ```sh
 # 1. コンテナを起動する（初回はイメージの作成に数分かかります）
@@ -71,7 +71,7 @@ docker compose up -d --build
 # 2. Laravel が使うパッケージを入れる
 docker compose exec app composer install
 
-# 3. 設定ファイルを作り、暗号化キーを用意する
+# 3. 初回のみ設定ファイルを作り、暗号化キーを用意する
 docker compose exec app cp .env.example .env
 docker compose exec app php artisan key:generate
 
@@ -79,11 +79,13 @@ docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 ```
 
-ブラウザで http://localhost:8080 を開き、Laravel の初期ページが出れば準備完了です。
+ブラウザで [ログイン画面](http://localhost:8080/login) を開きます。新しい環境ではユーザーがまだいないので、「新規ユーザー登録」から名前、メールアドレス、8文字以上のパスワードを入力し、確認用にも同じパスワードを入れてください。登録後、自分の名前と空の時間割が表示されれば準備完了です。
+
+次回からは `docker compose up -d` で起動し、登録したアカウントでログインします。`src/.env` は環境ごとに作成し、Git にコミットしないでください。
 
 - db コンテナは初回起動時に `courses` テーブル（30件）と `rooms` テーブル（13件）を作ります。中身は `docker compose exec db psql -U posse -d timetable -c 'SELECT COUNT(*) FROM courses;'` で確かめられます。
 - PostgreSQL の接続情報は、データベース名 `timetable`、ユーザー `posse`、パスワード `password`、ポート `5432` です。
-- 止めるときは `docker compose down` です。データはボリュームに残ります。授業データを最初の状態に戻したいときは `docker compose down -v` でボリュームごと消してから、もう一度起動します。
+- 止めるときは `docker compose down` です。データはボリュームに残ります。`docker compose down -v` はユーザーや時間割も含めてボリュームを削除するため、使い捨ての検証環境を片付けるときだけ実行してください。
 
 ## AI エージェントを使うとき
 

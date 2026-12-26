@@ -10,7 +10,13 @@
     <header class="bg-[#1f3a5f] text-white">
         <div class="mx-auto max-w-5xl px-4 py-4">
             <p class="text-xs tracking-widest text-blue-100">POSSE大学 学務ポータル</p>
-            <h1 class="mt-1 text-xl font-bold">わたしの時間割</h1>
+            <div class="mt-1 flex items-center justify-between gap-4">
+                <h1 class="text-xl font-bold">{{ auth()->user()->name }}さんの時間割</h1>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="rounded border px-3 py-1">ログアウト</button>
+                </form>
+            </div>
         </div>
     </header>
 
